@@ -44,7 +44,6 @@ SystemVerilog 기반 DDR2 컨트롤러 학습/구현 프로젝트입니다. DRAM
 - AMBA AXI/APB: 온칩 인터커넥트 표준
 - DFI: 컨트롤러-DDRPHY 간 표준 인터페이스(단순화 버전 사용)
 - DDR2: JEDEC JESD79-2F
-- 참고 문서: `DOC/` 디렉터리 내 AMBA/DDR2 관련 문서
 
 ## 타이밍 파라미터
 ### ACT/REF 전에 만족해야 하는 조건
@@ -88,7 +87,7 @@ cd script
 
 ## 디렉터리 구조
 ```
-DOC/            # 스펙/레퍼런스 문서, 그림
+DOC/FIG/        # 시스템 개요 및 블록 다이어그램
 STEP1/          # 1단계 RTL/SIM
 STEP2/          # 2단계 RTL/SIM
 script/         # 컴파일/시뮬레이션 스크립트
