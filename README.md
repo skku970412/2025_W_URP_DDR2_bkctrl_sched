@@ -1,14 +1,26 @@
-﻿# DDR2 Memory Controller (SystemVerilog)
+# DDR2 메모리 컨트롤러 · 명령 스케줄링과 뱅크 제어
 
-![Language](https://img.shields.io/badge/Language-SystemVerilog-1f6feb)
-![Target](https://img.shields.io/badge/Target-DDR2-0e8a16)
-![Protocol](https://img.shields.io/badge/Protocol-AXI%20%2F%20APB-ff8c00)
-![PHY](https://img.shields.io/badge/PHY-DFI-555)
+AXI 요청을 DDR2 명령으로 변환하는 SystemVerilog 컨트롤러입니다. 같은 뱅크에서 행을 바꾸거나 읽기와 쓰기가 섞일 때, 명령을 내보내는 순서가 대기 시간과 공정성에 미치는 영향을 비교합니다.
 
-SystemVerilog 기반 DDR2 컨트롤러 학습/구현 프로젝트입니다. DRAM 동작 원리를 이해하고, 타이밍 제약을 만족하는 스케줄링과 PHY 인터페이스 설계를 목표로 합니다.
+**7개 접근 시나리오 × 7개 스케줄러 구성**의 [시뮬레이션 로그 49개](script.zip/LOGS/)를 제공합니다. `script.zip`은 압축을 풀 필요 없이 열 수 있는 결과 디렉터리입니다.
 
-![Overview](DOC/FIG/Overview.png)
-![Block Diagram](DOC/FIG/Block_diagram.png)
+![컨트롤러 블록도](DOC/FIG/Block_diagram.png)
+
+| 확인할 내용 | 시작점 |
+| --- | --- |
+| 뱅크 상태와 타이밍 제약 | [SAL_BK_CTRL.sv](STEP2/RTL/SAL_BK_CTRL.sv) |
+| 뱅크 간 명령 선택과 타이밍 카운터 | [SAL_SCHED.sv](STEP2/RTL/SAL_SCHED.sv) |
+| 행 충돌, 편중 접근, 혼합 트래픽 등 테스트 조건 | [테스트벤치 안내](STEP2/SIM/TB/README_TB.md) |
+| 스케줄러별 빌드 및 실행 | [스크립트 안내](script/README.md) |
+
+로그를 비교할 때는 같은 시나리오에서 스케줄러만 바꾸세요. 예를 들어 [FAIRNESS의 RR 로그](script.zip/LOGS/sim_FAIRNESS_RR.log)와 [REF_V3 로그](script.zip/LOGS/sim_FAIRNESS_REF_V3.log) 끝의 `rd_p99`와 ID별 완료 건수를 함께 확인하면 긴 대기와 처리 편중을 구분할 수 있습니다.
+
+<details>
+<summary>전체 시스템 구성도</summary>
+
+![시스템 개요](DOC/FIG/Overview.png)
+
+</details>
 
 ## 목차
 - [프로젝트 개요](#프로젝트-개요)
@@ -72,15 +84,15 @@ SystemVerilog 기반 DDR2 컨트롤러 학습/구현 프로젝트입니다. DRAM
 - 각 요청에 ID별 시퀀스 번호를 부여하여, 마지막 스케줄 번호 + 1을 넘는 RD 명령은 지연합니다.
 
 ## 시뮬레이션 실행
-`script` 폴더에 VCS/Verdi 기반 실행 스크립트가 있습니다. (Linux/WSL 환경 권장)
+`script` 폴더에 VCS/Verdi 기반 실행 스크립트가 있습니다. 컴파일 스크립트는 이전 실행 디렉터리를 다시 만듭니다. 보존할 결과는 실행 전에 다른 경로로 복사하세요. (Linux/WSL 환경 권장)
 
 ```bash
 cd script
-./run.compile 1   # STEP1 컴파일
-./run.sim 1       # STEP1 시뮬레이션
+bash run.compile 1   # STEP1 컴파일
+bash run.sim 1       # STEP1 시뮬레이션
 
-./run.compile 2   # STEP2 컴파일
-./run.sim 2       # STEP2 시뮬레이션
+bash run.compile 2   # STEP2 컴파일
+bash run.sim 2       # STEP2 시뮬레이션
 
 ./run.verdi 2     # 파형/디버깅
 ```
